@@ -45,8 +45,8 @@ default = ["iosurface"]
 iosurface = ["dep:apple-cf"]
 
 [dependencies]
-doom-fish-utils = { path = "../doom-fish-utils", version = ">=0.4.1, <0.5" }
-apple-cf = { path = "../apple-cf-rs", version = ">=0.11, <0.12", default-features = false, features = ["iosurface"], optional = true }
+doom-fish-utils = { path = "../doom-fish-utils", version = "0.5.0" }
+apple-cf = { path = "../apple-cf-rs", version = "0.12.0", default-features = false, features = ["iosurface"], optional = true }
 
 [dev-dependencies]
 
