@@ -53,6 +53,20 @@ shares no symbol with the `AppleMetalBridge` of apple-metal 0.9 and earlier, so
 an older copy pulled in by another crate still links, but its types don't
 interoperate with this one.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 11.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=11.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Quick start
 
 The crate calls the system allocator through local C declarations and uses `core::ffi` types.
