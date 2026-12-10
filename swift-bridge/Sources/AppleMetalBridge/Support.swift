@@ -63,7 +63,7 @@ func amTextureDescriptor(
           rawUsage & ~UInt(0x17) == 0,
           let rawStorage = UInt(exactly: storageMode),
           let storage = MTLStorageMode(rawValue: rawStorage),
-          storage == .shared || storage == .managed || storage == .private || storage == .memoryless
+          storage == .shared || storage == managedStorageMode || storage == .private || storage == .memoryless
     else { return nil }
 
     let planar = width <= 16_384 && height <= 16_384
@@ -156,7 +156,11 @@ func amDeviceSupportsTexture(_ device: MTLDevice, _ descriptor: MTLTextureDescri
 func amDeviceSupportsPixelFormat(_ device: MTLDevice, _ format: MTLPixelFormat) -> Bool {
     switch format.rawValue {
     case 255, 262:
+        #if os(macOS)
         return device.isDepth24Stencil8PixelFormatSupported
+        #else
+        return false
+        #endif
     case 130...135, 140...143, 150...153:
         return device.supportsBCTextureCompression
     case 222...236:
@@ -169,3 +173,9 @@ func amDeviceSupportsPixelFormat(_ device: MTLDevice, _ format: MTLPixelFormat) 
         return true
     }
 }
+
+#if os(macOS)
+let managedStorageMode: MTLStorageMode? = .managed
+#else
+let managedStorageMode: MTLStorageMode? = nil
+#endif

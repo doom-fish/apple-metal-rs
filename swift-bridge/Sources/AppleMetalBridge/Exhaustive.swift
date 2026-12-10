@@ -68,20 +68,26 @@ public func ametal_copy_all_devices_with_observer(
         return nil
     }
 
+    #if os(macOS)
     let result = MTLCopyAllDevicesWithObserver { device, notification in
         let notificationName = strdup(notification.rawValue)
         callback(am_retain(device), notificationName, owner.context)
         free(notificationName)
     }
     outObserver?.pointee = am_retain(result.observer)
-    outCount?.pointee = result.devices.count
-    guard result.devices.count > 0 else { return nil }
-    let bytes = result.devices.count * MemoryLayout<UnsafeMutableRawPointer?>.stride
+    let devices = result.devices
+    #else
+    _ = (owner, callback)
+    let devices = MTLCreateSystemDefaultDevice().map { [$0] } ?? []
+    #endif
+    outCount?.pointee = devices.count
+    guard devices.count > 0 else { return nil }
+    let bytes = devices.count * MemoryLayout<UnsafeMutableRawPointer?>.stride
     guard let buffer = malloc(bytes)?.assumingMemoryBound(to: UnsafeMutableRawPointer?.self) else {
         outCount?.pointee = 0
         return nil
     }
-    for (index, device) in result.devices.enumerated() {
+    for (index, device) in devices.enumerated() {
         buffer[index] = am_retain(device)
     }
     return buffer
@@ -89,16 +95,23 @@ public func ametal_copy_all_devices_with_observer(
 
 @_cdecl("ametal_remove_device_observer")
 public func ametal_remove_device_observer(_ observerHandle: UnsafeMutableRawPointer?) {
+    #if os(macOS)
     guard let observer: NSObject = am_borrow(observerHandle) else { return }
     MTLRemoveDeviceObserver(observer)
+    #else
+    #endif
 }
 
 @_cdecl("ametal_io_compression_context_default_chunk_size")
 public func ametal_io_compression_context_default_chunk_size() -> Int {
+    #if !targetEnvironment(simulator)
     if #available(macOS 13.0, *) {
         return MTLIOCompressionContextDefaultChunkSize()
     }
     return 0
+    #else
+    return 0
+    #endif
 }
 
 @_cdecl("ametal_io_create_compression_context")
@@ -107,12 +120,16 @@ public func ametal_io_create_compression_context(
     _ method: Int,
     _ chunkSize: Int
 ) -> UnsafeMutableRawPointer? {
+    #if !targetEnvironment(simulator)
     guard #available(macOS 13.0, *) else { return nil }
     guard let path else { return nil }
     guard let compressionMethod = MTLIOCompressionMethod(rawValue: method) else {
         return nil
     }
     return MTLIOCreateCompressionContext(String(cString: path), compressionMethod, chunkSize)
+    #else
+    return nil
+    #endif
 }
 
 @_cdecl("ametal_io_compression_context_append_data")
@@ -121,16 +138,23 @@ public func ametal_io_compression_context_append_data(
     _ data: UnsafePointer<UInt8>?,
     _ size: Int
 ) {
+    #if !targetEnvironment(simulator)
     guard #available(macOS 13.0, *) else { return }
     guard let handle, let data else { return }
     MTLIOCompressionContextAppendData(handle, data, size)
+    #else
+    #endif
 }
 
 @_cdecl("ametal_io_flush_and_destroy_compression_context")
 public func ametal_io_flush_and_destroy_compression_context(_ handle: UnsafeMutableRawPointer?) -> Int {
+    #if !targetEnvironment(simulator)
     guard #available(macOS 13.0, *) else { return 1 }
     guard let handle else { return 1 }
     return MTLIOFlushAndDestroyCompressionContext(handle).rawValue
+    #else
+    return 0
+    #endif
 }
 
 @_cdecl("ametal_device_max_buffer_length")
@@ -141,10 +165,14 @@ public func ametal_device_max_buffer_length(_ deviceHandle: UnsafeMutableRawPoin
 
 @_cdecl("ametal_tensors_supported")
 public func ametal_tensors_supported() -> Bool {
-    if #available(macOS 26.0, *) {
+    #if targetEnvironment(simulator)
+    return false
+    #else
+    if #available(macOS 26.0, iOS 26.0, *) {
         return true
     }
     return false
+    #endif
 }
 
 @_cdecl("ametal_device_new_tensor")
@@ -157,6 +185,7 @@ public func ametal_device_new_tensor(
     _ storageMode: UInt,
     _ outErrorMessage: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
 ) -> UnsafeMutableRawPointer? {
+    #if !targetEnvironment(simulator)
     guard #available(macOS 26.0, *) else {
         am_store_error_message(outErrorMessage, "MTLTensor requires macOS 26.0 or later")
         return nil
@@ -165,7 +194,7 @@ public func ametal_device_new_tensor(
           (0...16).contains(rank),
           usage & ~UInt(0x7) == 0,
           let storage = MTLStorageMode(rawValue: storageMode),
-          storage == .shared || storage == .managed || storage == .private,
+          storage == .shared || storage == managedStorageMode || storage == .private,
           let type = MTLTensorDataType(rawValue: dataType)
     else { return nil }
     var values = [Int]()
@@ -206,4 +235,7 @@ public func ametal_device_new_tensor(
         am_store_error(outErrorMessage, error)
         return nil
     }
+    #else
+    return nil
+    #endif
 }

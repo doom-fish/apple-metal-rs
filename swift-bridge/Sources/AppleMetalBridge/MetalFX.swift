@@ -1,5 +1,7 @@
 import Foundation
 import Metal
+
+#if canImport(MetalFX)
 import MetalFX
 
 @_cdecl("ametal_spatial_scaler_supports_device")
@@ -266,3 +268,67 @@ public func ametal_temporal_scaler_encode(
     else { return }
     scaler.encode(commandBuffer: commandBuffer)
 }
+
+#else
+
+@_cdecl("ametal_spatial_scaler_supports_device")
+public func ametal_spatial_scaler_supports_device(_ deviceHandle: UnsafeMutableRawPointer?) -> Bool {
+    false
+}
+
+@_cdecl("ametal_device_new_spatial_scaler")
+public func ametal_device_new_spatial_scaler(_ deviceHandle: UnsafeMutableRawPointer?, _ colorTextureFormat: Int, _ outputTextureFormat: Int, _ inputWidth: Int, _ inputHeight: Int, _ outputWidth: Int, _ outputHeight: Int, _ colorProcessingMode: Int) -> UnsafeMutableRawPointer? {
+    nil
+}
+
+@_cdecl("ametal_spatial_scaler_texture_usage")
+public func ametal_spatial_scaler_texture_usage(_ handle: UnsafeMutableRawPointer?, _ kind: Int) -> Int {
+    0
+}
+
+@_cdecl("ametal_spatial_scaler_configure")
+public func ametal_spatial_scaler_configure(_ handle: UnsafeMutableRawPointer?, _ inputContentWidth: Int, _ inputContentHeight: Int, _ colorTextureHandle: UnsafeMutableRawPointer?, _ outputTextureHandle: UnsafeMutableRawPointer?, _ fenceHandle: UnsafeMutableRawPointer?) {
+}
+
+@_cdecl("ametal_spatial_scaler_encode")
+public func ametal_spatial_scaler_encode(_ handle: UnsafeMutableRawPointer?, _ commandBufferHandle: UnsafeMutableRawPointer?) {
+}
+
+@_cdecl("ametal_temporal_scaler_supports_device")
+public func ametal_temporal_scaler_supports_device(_ deviceHandle: UnsafeMutableRawPointer?) -> Bool {
+    false
+}
+
+@_cdecl("ametal_temporal_scaler_supported_input_content_min_scale")
+public func ametal_temporal_scaler_supported_input_content_min_scale(_ deviceHandle: UnsafeMutableRawPointer?) -> Float {
+    0
+}
+
+@_cdecl("ametal_temporal_scaler_supported_input_content_max_scale")
+public func ametal_temporal_scaler_supported_input_content_max_scale(_ deviceHandle: UnsafeMutableRawPointer?) -> Float {
+    0
+}
+
+@_cdecl("ametal_device_new_temporal_scaler")
+public func ametal_device_new_temporal_scaler(_ deviceHandle: UnsafeMutableRawPointer?, _ colorTextureFormat: Int, _ depthTextureFormat: Int, _ motionTextureFormat: Int, _ outputTextureFormat: Int, _ inputWidth: Int, _ inputHeight: Int, _ outputWidth: Int, _ outputHeight: Int, _ autoExposureEnabled: Bool, _ requiresSynchronousInitialization: Bool, _ inputContentPropertiesEnabled: Bool, _ inputContentMinScale: Float, _ inputContentMaxScale: Float, _ reactiveMaskTextureEnabled: Bool, _ reactiveMaskTextureFormat: Int) -> UnsafeMutableRawPointer? {
+    nil
+}
+
+@_cdecl("ametal_temporal_scaler_texture_usage")
+public func ametal_temporal_scaler_texture_usage(_ handle: UnsafeMutableRawPointer?, _ kind: Int) -> Int {
+    0
+}
+
+@_cdecl("ametal_temporal_scaler_set_textures")
+public func ametal_temporal_scaler_set_textures(_ handle: UnsafeMutableRawPointer?, _ colorTextureHandle: UnsafeMutableRawPointer?, _ depthTextureHandle: UnsafeMutableRawPointer?, _ motionTextureHandle: UnsafeMutableRawPointer?, _ outputTextureHandle: UnsafeMutableRawPointer?, _ exposureTextureHandle: UnsafeMutableRawPointer?, _ reactiveMaskTextureHandle: UnsafeMutableRawPointer?, _ fenceHandle: UnsafeMutableRawPointer?) {
+}
+
+@_cdecl("ametal_temporal_scaler_set_frame_state")
+public func ametal_temporal_scaler_set_frame_state(_ handle: UnsafeMutableRawPointer?, _ inputContentWidth: Int, _ inputContentHeight: Int, _ preExposure: Float, _ jitterOffsetX: Float, _ jitterOffsetY: Float, _ motionVectorScaleX: Float, _ motionVectorScaleY: Float, _ reset: Bool, _ depthReversed: Bool) {
+}
+
+@_cdecl("ametal_temporal_scaler_encode")
+public func ametal_temporal_scaler_encode(_ handle: UnsafeMutableRawPointer?, _ commandBufferHandle: UnsafeMutableRawPointer?) {
+}
+
+#endif

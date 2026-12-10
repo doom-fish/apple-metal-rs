@@ -3,15 +3,24 @@
 import Foundation
 import Metal
 
+private func bufferOptions(_ raw: UInt) -> (MTLResourceOptions, UInt)? {
+    let storageMode = (raw >> 4) & 0xF
+    guard storageMode == MTLStorageMode.shared.rawValue
+        || storageMode == MTLStorageMode.private.rawValue
+        || storageMode == managedStorageMode?.rawValue
+    else { return nil }
+    return (MTLResourceOptions(rawValue: raw), storageMode)
+}
+
 @_cdecl("ametal_device_new_buffer")
 public func ametal_device_new_buffer(
     _ device_handle: UnsafeMutableRawPointer?,
     _ length: Int,
     _ options: UInt
 ) -> UnsafeMutableRawPointer? {
-    guard length >= 0,
+    guard length >= 0, let (options, _) = bufferOptions(options),
           let dev: MTLDevice = am_borrow(device_handle),
-          let buf = dev.makeBuffer(length: length, options: MTLResourceOptions(rawValue: options))
+          let buf = dev.makeBuffer(length: length, options: options)
     else { return nil }
     return am_retain(buf as AnyObject)
 }
@@ -23,12 +32,12 @@ public func ametal_device_new_buffer_with_bytes(
     _ length: Int,
     _ options: UInt
 ) -> UnsafeMutableRawPointer? {
-    let storageMode = (options & 0xF0) >> 4
     guard length > 0,
           let bytes,
-          storageMode == MTLStorageMode.shared.rawValue || storageMode == MTLStorageMode.managed.rawValue,
+          let (options, storageMode) = bufferOptions(options),
+          storageMode == MTLStorageMode.shared.rawValue || storageMode == managedStorageMode?.rawValue,
           let dev: MTLDevice = am_borrow(device_handle),
-          let buf = dev.makeBuffer(bytes: bytes, length: length, options: MTLResourceOptions(rawValue: options))
+          let buf = dev.makeBuffer(bytes: bytes, length: length, options: options)
     else { return nil }
     return am_retain(buf as AnyObject)
 }
@@ -51,7 +60,7 @@ public func ametal_buffer_storage_mode(_ handle: UnsafeMutableRawPointer?) -> In
 @_cdecl("ametal_buffer_contents")
 public func ametal_buffer_contents(_ handle: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
     guard let buf: MTLBuffer = am_borrow(handle),
-          buf.storageMode == .shared || buf.storageMode == .managed
+          buf.storageMode == .shared || buf.storageMode == managedStorageMode
     else { return nil }
     return buf.contents()
 }

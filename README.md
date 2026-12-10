@@ -1,7 +1,7 @@
 # apple-metal-rs
 
 Safe Rust bindings for Apple's [Metal](https://developer.apple.com/metal/)
-framework on macOS, backed by a Swift bridge in the
+framework on macOS and iOS, backed by a Swift bridge in the
 `screencapturekit-rs` style.
 
 `apple-metal` covers:
@@ -37,6 +37,8 @@ remains out of scope for this crate.
 
 - macOS 11 or later and a Swift toolchain (Xcode or the Command Line Tools) to
   build the bridge.
+- iOS 26 or later on devices and simulators with Xcode. `MetalFX` is unavailable on the simulator.
+- On iOS, buffer creation rejects `resource_options::STORAGE_MODE_MANAGED`.
 - Residency sets and shader log state need macOS 15: `new_residency_set` and
   `new_log_state` return an error on older systems. The `MetalFX` scalers need
   macOS 13, and their constructors return `None` before that.

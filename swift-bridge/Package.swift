@@ -4,7 +4,8 @@ import PackageDescription
 let package = Package(
     name: "AppleMetalSwiftBridge",
     platforms: [
-        .macOS(.v11)
+        .macOS(.v11),
+        .iOS("26.0")
     ],
     products: [
         .library(

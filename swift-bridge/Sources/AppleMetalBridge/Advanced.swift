@@ -121,7 +121,7 @@ public func ametal_device_new_heap(
           let device: MTLDevice = am_borrow(handle),
           let rawStorage = UInt(exactly: storageMode),
           let storage = MTLStorageMode(rawValue: rawStorage),
-          storage == .shared || storage == .managed || storage == .private
+          storage == .shared || storage == managedStorageMode || storage == .private
     else { return nil }
     let descriptor = MTLHeapDescriptor()
     descriptor.size = size
@@ -282,7 +282,7 @@ public func ametal_device_new_counter_sample_buffer(
     guard sampleCount > 0,
           let rawStorage = UInt(exactly: storageMode),
           let storage = MTLStorageMode(rawValue: rawStorage),
-          storage == .shared || storage == .managed || storage == .private
+          storage == .shared || storage == managedStorageMode || storage == .private
     else {
         am_store_error_message(outErrorMessage, "invalid counter sample count or storage mode")
         return nil
@@ -403,6 +403,7 @@ public func ametal_buffer_did_modify_range(
     _ location: Int,
     _ length: Int
 ) {
+    #if os(macOS)
     let (end, overflow) = location.addingReportingOverflow(length)
     guard location >= 0,
           length >= 0,
@@ -411,6 +412,8 @@ public func ametal_buffer_did_modify_range(
           end <= buffer.length
     else { return }
     buffer.didModifyRange(location..<end)
+    #else
+    #endif
 }
 
 @_cdecl("ametal_buffer_minimum_linear_texture_alignment")
@@ -444,7 +447,7 @@ public func ametal_buffer_new_texture_view_2d(
           let rawFormat = UInt(exactly: pixelFormat),
           let format = MTLPixelFormat(rawValue: rawFormat),
           format != .invalid,
-          buffer.storageMode == .shared || buffer.storageMode == .managed
+          buffer.storageMode == .shared || buffer.storageMode == managedStorageMode
               || buffer.storageMode == .private
     else { return nil }
     let alignment = buffer.device.minimumLinearTextureAlignment(for: format)
@@ -550,7 +553,7 @@ private func amTextureTransferLengths(
           bytesPerRow >= 0,
           bytesPerPixel > 0,
           texture.depth == 1,
-          texture.storageMode == .shared || texture.storageMode == .managed
+          texture.storageMode == .shared || texture.storageMode == managedStorageMode
     else { return nil }
 
     let mipWidth = max(1, texture.width >> mipmapLevel)

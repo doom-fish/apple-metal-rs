@@ -398,7 +398,7 @@ public func ametal_argument_encoder_set_argument_buffer(
     guard offset >= 0,
           let encoder: MTLArgumentEncoder = am_borrow(handle),
           let buffer: MTLBuffer = am_borrow(bufferHandle),
-          buffer.storageMode == .shared || buffer.storageMode == .managed,
+          buffer.storageMode == .shared || buffer.storageMode == managedStorageMode,
           encoder.alignment > 0,
           offset.isMultiple(of: encoder.alignment)
     else { return false }

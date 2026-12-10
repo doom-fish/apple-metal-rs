@@ -460,7 +460,8 @@ pub mod resource_options {
         let hazard_tracking_mode = (options >> 8) & 0x3;
         options & !0x3FF == 0
             && cpu_cache_mode <= CPU_CACHE_MODE_WRITE_COMBINED
-            && storage_mode <= 2
+            && storage_mode <= super::storage_mode::PRIVATE
+            && (cfg!(target_os = "macos") || storage_mode != super::storage_mode::MANAGED)
             && hazard_tracking_mode <= 2
     }
 }

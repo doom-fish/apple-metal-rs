@@ -255,12 +255,16 @@ public func ametal_blit_command_encoder_synchronize_resource(
     _ handle: UnsafeMutableRawPointer?,
     _ resourceHandle: UnsafeMutableRawPointer?
 ) -> Bool {
+    #if os(macOS)
     guard let encoder: MTLBlitCommandEncoder = am_borrow(handle),
           let resource: MTLResource = am_borrow(resourceHandle),
-          resource.storageMode == .managed
+          resource.storageMode == managedStorageMode
     else { return false }
     encoder.synchronize(resource: resource)
     return true
+    #else
+    return false
+    #endif
 }
 
 @_cdecl("ametal_compute_command_encoder_set_pipeline_state")
