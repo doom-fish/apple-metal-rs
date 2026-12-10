@@ -109,6 +109,10 @@ pub mod pixel_format {
     pub const A1BGR5UNORM: usize = 41;
     pub const ABGR4UNORM: usize = 42;
     pub const BGR5A1UNORM: usize = 43;
+    pub const RGB8UNORM: usize = 45;
+    pub const RGB8SNORM: usize = 46;
+    pub const RGB8UINT: usize = 47;
+    pub const RGB8SINT: usize = 48;
     pub const R32UINT: usize = 53;
     pub const R32SINT: usize = 54;
     pub const RG16UNORM: usize = 60;
@@ -120,6 +124,11 @@ pub mod pixel_format {
     pub const RG11B10FLOAT: usize = 92;
     pub const RGB9E5FLOAT: usize = 93;
     pub const BGR10A2UNORM: usize = 94;
+    pub const RGB16UNORM: usize = 95;
+    pub const RGB16SNORM: usize = 96;
+    pub const RGB16UINT: usize = 97;
+    pub const RGB16SINT: usize = 98;
+    pub const RGB16FLOAT: usize = 99;
     pub const BGR10_XR_SRGB: usize = 555;
     pub const RG32UINT: usize = 103;
     pub const RG32SINT: usize = 104;
@@ -128,6 +137,9 @@ pub mod pixel_format {
     pub const RGBA16SNORM: usize = 112;
     pub const RGBA16UINT: usize = 113;
     pub const RGBA16SINT: usize = 114;
+    pub const RGB32UINT: usize = 120;
+    pub const RGB32SINT: usize = 121;
+    pub const RGB32FLOAT: usize = 122;
     pub const BGRA10_XR_SRGB: usize = 553;
     pub const RGBA32UINT: usize = 123;
     pub const RGBA32SINT: usize = 124;
@@ -221,12 +233,15 @@ pub mod pixel_format {
             R16UNORM | R16SNORM | R16UINT | R16SINT | R16FLOAT | RG8UNORM | RG8UNORM_SRGB
             | RG8SNORM | RG8UINT | RG8SINT | B5G6R5UNORM | A1BGR5UNORM | ABGR4UNORM
             | BGR5A1UNORM | DEPTH16UNORM => Some(2),
+            RGB8UNORM | RGB8SNORM | RGB8UINT | RGB8SINT => Some(3),
             R32UINT | R32SINT | R32FLOAT | RG16UNORM | RG16SNORM | RG16UINT | RG16SINT
             | RG16FLOAT | RGBA8UNORM | RGBA8UNORM_SRGB | RGBA8SNORM | RGBA8UINT | RGBA8SINT
             | BGRA8UNORM | BGRA8UNORM_SRGB | RGB10A2UNORM | RGB10A2UINT | RG11B10FLOAT
             | RGB9E5FLOAT | BGR10A2UNORM | BGR10_XR | BGR10_XR_SRGB | DEPTH32FLOAT => Some(4),
+            RGB16UNORM | RGB16SNORM | RGB16UINT | RGB16SINT | RGB16FLOAT => Some(6),
             RG32UINT | RG32SINT | RG32FLOAT | RGBA16UNORM | RGBA16SNORM | RGBA16UINT
             | RGBA16SINT | RGBA16FLOAT | BGRA10_XR | BGRA10_XR_SRGB => Some(8),
+            RGB32UINT | RGB32SINT | RGB32FLOAT => Some(12),
             RGBA32UINT | RGBA32SINT | RGBA32FLOAT => Some(16),
             _ => None,
         }

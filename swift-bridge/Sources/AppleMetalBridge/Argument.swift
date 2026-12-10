@@ -3,9 +3,9 @@ import Metal
 import ObjectiveC
 
 private let amArgumentDescriptorStride = 6
-private var amArgumentEncoderStateKey: UInt8 = 0
-private var amArgumentBufferResourcesKey: UInt8 = 0
-private var amCommandEncoderArgumentBuffersKey: UInt8 = 0
+private nonisolated(unsafe) var amArgumentEncoderStateKey: UInt8 = 0
+private nonisolated(unsafe) var amArgumentBufferResourcesKey: UInt8 = 0
+private nonisolated(unsafe) var amCommandEncoderArgumentBuffersKey: UInt8 = 0
 private let amArgumentResourceGraphLock = NSLock()
 
 enum AMArgumentBindingKind: Int, Hashable {

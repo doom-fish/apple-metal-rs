@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+### Added
+
+- Add the 12 macOS 27 three-channel RGB `MTLPixelFormat` constants (`RGB8*`, `RGB16*`, `RGB32*`) and their `bytes_per_pixel` entries.
+
 ### Changed
 
 - Use `apple-cf` 0.12 and `doom-fish-utils` 0.5.
@@ -15,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The build script no longer adds the `usr/lib/swift/macosx` directory of the Xcode toolchain as an rpath. That directory does not contain the Swift runtime libraries. The build script still searches it for the static Swift compatibility libraries ([doom-fish/screencapturekit-rs#171](https://github.com/doom-fish/screencapturekit-rs/issues/171)).
 - The README tells how to build an `x86_64` binary for macOS 11.0. With the default `x86_64` target, macOS 10.12, the binary loads the Swift runtime through `@rpath` and stops at launch ([doom-fish/screencapturekit-rs#171](https://github.com/doom-fish/screencapturekit-rs/issues/171)).
+- Annotate argument-buffer associated-object keys with `nonisolated(unsafe)` for Swift strict concurrency.
 
 ## [0.10.4] - 2026-10-27
 

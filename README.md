@@ -43,7 +43,7 @@ remains out of scope for this crate.
 
 ```toml
 [dependencies]
-apple-metal = "0.10.4"
+apple-metal = "0.11"
 ```
 
 Only one `apple-metal` release from 0.10 on can be linked into a binary: the
